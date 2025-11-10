@@ -1,0 +1,318 @@
+{% extends "base.html" %}
+
+{% block title %}{{ car.brand_name }} {{ car.model }} - AutoWorld{% endblock %}
+
+{% block content %}
+<div class="container">
+    <section class="section">
+        <!-- Breadcrumbs -->
+        <nav style="margin-bottom: 30px; font-size: 0.9em;">
+            <a href="{{ url_for('index') }}" style="color: #666; text-decoration: none;">Главная</a>
+            <span style="margin: 0 10px; color: #999;">/</span>
+            <a href="{{ url_for('all_cars') }}" style="color: #666; text-decoration: none;">Все автомобили</a>
+            <span style="margin: 0 10px; color: #999;">/</span>
+            <a href="{{ url_for('brand_detail', brand_name=car.brand_name) }}" style="color: #666; text-decoration: none;">{{ car.brand_name }}</a>
+            <span style="margin: 0 10px; color: #999;">/</span>
+            <span style="color: #000;">{{ car.model }}</span>
+        </nav>
+
+        <div class="car-detail-grid">
+            <!-- Car Images -->
+            <div class="car-images">
+                <div class="main-image">
+                    <div class="car-image-large">
+                        {{ car.brand_name }} {{ car.model }}
+                    </div>
+                </div>
+                <div class="image-thumbnails">
+                    <div class="thumbnail active"></div>
+                    <div class="thumbnail"></div>
+                    <div class="thumbnail"></div>
+                    <div class="thumbnail"></div>
+                </div>
+            </div>
+
+            <!-- Car Info -->
+            <div class="car-detail-info">
+                <h1 style="font-size: 2.5em; margin-bottom: 10px; color: #000;">{{ car.brand_name }} {{ car.model }}</h1>
+                <div class="car-price-large" style="font-size: 2.2em; font-weight: 700; color: #000; margin-bottom: 30px;">
+                    {{ "{:,.0f}".format(car.price).replace(",", " ") }} ₽
+                </div>
+
+                <!-- Basic Specs -->
+                <div class="specs-section">
+                    <h3>Основные характеристики</h3>
+                    <div class="specs-grid">
+                        <div class="spec-item">
+                            <strong>Год выпуска:</strong>
+                            <span>{{ car.year }}</span>
+                        </div>
+                        <div class="spec-item">
+                            <strong>Пробег:</strong>
+                            <span>{{ car.mileage }} км</span>
+                        </div>
+                        <div class="spec-item">
+                            <strong>Цвет:</strong>
+                            <span>{{ car.color }}</span>
+                        </div>
+                        <div class="spec-item">
+                            <strong>Кузов:</strong>
+                            <span>{{ car.body_type }}</span>
+                        </div>
+                        <div class="spec-item">
+                            <strong>Класс:</strong>
+                            <span>{{ car.class_name }}</span>
+                        </div>
+                        <div class="spec-item">
+                            <strong>Комплектация:</strong>
+                            <span>{{ car.equipment }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Technical Specs -->
+                <div class="specs-section">
+                    <h3>Технические характеристики</h3>
+                    <div class="specs-grid">
+                        <div class="spec-item">
+                            <strong>Двигатель:</strong>
+                            <span>{{ car.engine_type }}</span>
+                        </div>
+                        <div class="spec-item">
+                            <strong>Объем:</strong>
+                            <span>{{ car.engine_volume }} л</span>
+                        </div>
+                        <div class="spec-item">
+                            <strong>Мощность:</strong>
+                            <span>{{ car.engine_power }} л.с.</span>
+                        </div>
+                        <div class="spec-item">
+                            <strong>Топливо:</strong>
+                            <span>{{ car.engine_fuel }}</span>
+                        </div>
+                        <div class="spec-item">
+                            <strong>Коробка передач:</strong>
+                            <span>{{ car.transmission }}</span>
+                        </div>
+                        <div class="spec-item">
+                            <strong>Привод:</strong>
+                            <span>{{ car.drive }}</span>
+                        </div>
+                        <div class="spec-item">
+                            <strong>Разгон 0-100:</strong>
+                            <span>{{ car.acceleration or 'Не указано' }}</span>
+                        </div>
+                        <div class="spec-item">
+                            <strong>Макс. скорость:</strong>
+                            <span>{{ car.max_speed or 'Не указано' }} км/ч</span>
+                        </div>
+                        {% if car.consumption_city %}
+                        <div class="spec-item">
+                            <strong>Расход город:</strong>
+                            <span>{{ car.consumption_city }}</span>
+                        </div>
+                        {% endif %}
+                        {% if car.consumption_highway %}
+                        <div class="spec-item">
+                            <strong>Расход трасса:</strong>
+                            <span>{{ car.consumption_highway }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Description -->
+        <div class="description-section">
+            <h3>Описание</h3>
+            <p>{{ car.description }}</p>
+        </div>
+
+        <!-- Features -->
+        {% if car.features %}
+        <div class="features-section">
+            <h3>Особенности и оборудование</h3>
+            <div class="features-grid">
+                {% for feature in car.features.split(',') %}
+                <div class="feature-item">{{ feature.strip() }}</div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Ownership Info -->
+        <div class="ownership-section">
+            <h3>История владения</h3>
+            <div class="ownership-grid">
+                <div class="ownership-item">
+                    <strong>Владельцы:</strong>
+                    <span>{{ car.owners }} владелец</span>
+                </div>
+                {% if car.ownership_time %}
+                <div class="ownership-item">
+                    <strong>Во владении:</strong>
+                    <span>{{ car.ownership_time }}</span>
+                </div>
+                {% endif %}
+                {% if car.condition %}
+                <div class="ownership-item">
+                    <strong>Состояние:</strong>
+                    <span>{{ car.condition }}</span>
+                </div>
+                {% endif %}
+                {% if car.pts %}
+                <div class="ownership-item">
+                    <strong>ПТС:</strong>
+                    <span>{{ car.pts }}</span>
+                </div>
+                {% endif %}
+                {% if car.customs %}
+                <div class="ownership-item">
+                    <strong>Таможня:</strong>
+                    <span>{{ car.customs }}</span>
+                </div>
+                {% endif %}
+                {% if car.tax %}
+                <div class="ownership-item">
+                    <strong>Налог:</strong>
+                    <span>{{ car.tax }}</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Brand Info -->
+        <div class="brand-info-section">
+            <h3>О бренде {{ car.brand_name }}</h3>
+            <p>{{ car.brand_description }}</p>
+            {% if car.brand_country %}
+            <div class="brand-details">
+                <div class="spec-item"><strong>Страна:</strong> {{ car.brand_country }}</div>
+                {% if car.brand_founded %}
+                <div class="spec-item"><strong>Основан:</strong> {{ car.brand_founded }} год</div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </section>
+</div>
+
+<style>
+    .car-detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 50px;
+        margin-bottom: 50px;
+    }
+
+    .car-images {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .car-image-large {
+        height: 400px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #666;
+        font-size: 1.3em;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border-radius: 8px;
+    }
+
+    .image-thumbnails {
+        display: flex;
+        gap: 10px;
+    }
+
+    .thumbnail {
+        width: 80px;
+        height: 60px;
+        background: #f0f0f0;
+        border-radius: 4px;
+        cursor: pointer;
+        border: 2px solid transparent;
+    }
+
+    .thumbnail.active {
+        border-color: #000;
+    }
+
+    .specs-section {
+        margin-bottom: 30px;
+    }
+
+    .specs-section h3 {
+        color: #000;
+        margin-bottom: 20px;
+        font-size: 1.3em;
+        border-bottom: 2px solid #000;
+        padding-bottom: 10px;
+    }
+
+    .specs-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .spec-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .description-section,
+    .features-section,
+    .ownership-section,
+    .brand-info-section {
+        margin-bottom: 40px;
+        padding: 30px;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .feature-item {
+        background: white;
+        padding: 12px 15px;
+        border-radius: 4px;
+        border-left: 3px solid #000;
+    }
+
+    .ownership-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+    }
+
+    .brand-details {
+        margin-top: 15px;
+    }
+
+    @media (max-width: 768px) {
+        .car-detail-grid {
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .specs-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}

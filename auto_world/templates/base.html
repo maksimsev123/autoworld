@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AutoWorld{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Header -->
+    <header class="main-header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <a href="{{ url_for('index') }}" class="logo-link">AUTOWORLD</a>
+                </div>
+                <nav class="main-nav">
+                    <a href="{{ url_for('index') }}" class="nav-link">Главная</a>
+                    <a href="{{ url_for('all_cars') }}" class="nav-link">Все автомобили</a>
+                    <a href="{{ url_for('brand_detail', brand_name='BMW') }}" class="nav-link">BMW</a>
+                    <a href="{{ url_for('brand_detail', brand_name='Mercedes-Benz') }}" class="nav-link">Mercedes</a>
+                    <a href="{{ url_for('brand_detail', brand_name='Audi') }}" class="nav-link">Audi</a>
+                    <a href="{{ url_for('brand_detail', brand_name='Porsche') }}" class="nav-link">Porsche</a>
+                </nav>
+                <div class="auth-section">
+                    {% if session.username %}
+                        <span class="username">Привет, {{ session.username }}</span>
+                        <a href="{{ url_for('logout') }}" class="auth-link logout">Выйти</a>
+                    {% else %}
+                        <a href="{{ url_for('login') }}" class="auth-link">Войти</a>
+                        <a href="{{ url_for('register') }}" class="auth-link register">Регистрация</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>AutoWorld</h3>
+                    <p>Полный автомобильный справочник с детальной информацией о каждом автомобиле</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Контакты</h4>
+                    <p>+7 (495) 123-45-67</p>
+                    <p>Москва, ул. Автомобильная, 1</p>
+                    <p>info@autoworld.ru</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Время работы</h4>
+                    <p>Пн-Пт: 9:00-21:00</p>
+                    <p>Сб-Вс: 10:00-20:00</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Популярные бренды</h4>
+                    <div class="footer-brands">
+                        <a href="{{ url_for('brand_detail', brand_name='BMW') }}">BMW</a>
+                        <a href="{{ url_for('brand_detail', brand_name='Mercedes-Benz') }}">Mercedes</a>
+                        <a href="{{ url_for('brand_detail', brand_name='Audi') }}">Audi</a>
+                        <a href="{{ url_for('brand_detail', brand_name='Porsche') }}">Porsche</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 AutoWorld. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Закрытие flash сообщений
+        document.addEventListener('DOMContentLoaded', function() {
+            const flashMessages = document.querySelectorAll('.flash-message');
+            flashMessages.forEach(message => {
+                setTimeout(() => {
+                    message.style.opacity = '0';
+                    setTimeout(() => message.remove(), 300);
+                }, 5000);
+            });
+        });
+    </script>
+</body>
+</html>
